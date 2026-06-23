@@ -1,0 +1,34 @@
+# Build artifacts
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# IDE / tooling
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Node / e2e
+**/node_modules/
+e2e/
+
+# Docker
+**/Dockerfile
+**/.dockerignore
+
+# Projets jamais containerisés (non référencés par les Dockerfiles)
+src/eShop.AppHost/
+src/ClientApp/
+src/HybridApp/
+tests/
+
+# Docs & misc
+**/*.md
+img/
