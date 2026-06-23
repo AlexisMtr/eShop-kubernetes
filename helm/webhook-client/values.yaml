@@ -1,0 +1,32 @@
+image:
+  repository: eshop/webhook-client
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicas: 1
+aspnetcoreEnvironment: Development
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8080
+
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: eshop-gateway
+      # namespace: gateway-system
+      # sectionName: http
+  hostname: webhooks.eshop.local
+  annotations: {}
+
+# Configuration non sensible -> ConfigMap. Pas de connection string pour ce client.
+config:
+  identityUrl: "http://id.eshop.local"
+  callBackUrl: "http://webhooks.eshop.local"
+  # Découverte de service vers Webhooks.API
+  webhooksApi: "http://webhooks-api:8080"
+
+additionalEnv: []
+
+resources: {}

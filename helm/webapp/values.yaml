@@ -1,0 +1,38 @@
+image:
+  repository: eshop/webapp
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicas: 1
+aspnetcoreEnvironment: Development
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8080
+
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: eshop-gateway
+      # namespace: gateway-system
+      # sectionName: http
+  hostname: eshop.local
+  annotations: {}
+
+# Configuration non sensible -> ConfigMap.
+config:
+  identityUrl: "http://id.eshop.local"
+  callBackUrl: "http://eshop.local"
+  # Découverte de service vers les APIs (basket-api est en gRPC/HTTP2)
+  basketApi: "http://basket-api:8080"
+  catalogApi: "http://catalog-api:8080"
+  orderingApi: "http://ordering-api:8080"
+
+# Connection strings -> Secret.
+connectionStrings:
+  eventbus: "amqp://eshop:eshoppassword@rabbitmq:5672"
+
+additionalEnv: []
+
+resources: {}

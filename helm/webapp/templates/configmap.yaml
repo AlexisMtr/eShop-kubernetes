@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "webapp.fullname" . }}
+  labels: {{- include "webapp.labels" . | nindent 4 }}
+data:
+  IdentityUrl: {{ .Values.config.identityUrl | quote }}
+  CallBackUrl: {{ .Values.config.callBackUrl | quote }}
+  Services__basket-api__http__0: {{ .Values.config.basketApi | quote }}
+  Services__catalog-api__http__0: {{ .Values.config.catalogApi | quote }}
+  Services__ordering-api__http__0: {{ .Values.config.orderingApi | quote }}

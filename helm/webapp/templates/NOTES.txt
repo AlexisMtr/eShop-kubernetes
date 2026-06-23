@@ -1,0 +1,16 @@
+{{ .Chart.Name }} déployé (release : {{ .Release.Name }}, namespace : {{ .Release.Namespace }}).
+
+{{- if .Values.service.enabled }}
+Service interne : {{ include "webapp.fullname" . }}:{{ .Values.service.port | default 8080 }}
+{{- else }}
+Worker (sans Service exposé).
+{{- end }}
+{{- if .Values.httpRoute.enabled }}
+
+Exposé via HTTPRoute (Gateway API) sur l'hôte : {{ .Values.httpRoute.hostname }}
+Gateway parent : {{ (index .Values.httpRoute.parentRefs 0).name }}
+(le Gateway doit exister dans le cluster ; faire pointer le DNS de "{{ .Values.httpRoute.hostname }}" vers son adresse)
+{{- end }}
+
+Rappel : ce chart suppose que PostgreSQL / Redis / RabbitMQ sont accessibles
+aux adresses indiquées dans .Values.connectionStrings (services externes ou déjà déployés).

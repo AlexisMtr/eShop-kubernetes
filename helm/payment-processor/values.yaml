@@ -1,0 +1,30 @@
+image:
+  repository: eshop/payment-processor
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicas: 1
+aspnetcoreEnvironment: Development
+
+# Worker : pas de Service ni de Gateway.
+service:
+  enabled: false
+  type: ClusterIP
+  port: 8080
+
+httpRoute:
+  enabled: false
+  parentRefs:
+    - name: eshop-gateway
+      # namespace: gateway-system
+      # sectionName: http
+  hostname: ""
+  annotations: {}
+
+# Connection strings -> Secret.
+connectionStrings:
+  eventbus: "amqp://eshop:eshoppassword@rabbitmq:5672"
+
+additionalEnv: []
+
+resources: {}

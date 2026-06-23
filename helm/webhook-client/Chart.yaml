@@ -1,0 +1,6 @@
+apiVersion: v2
+name: webhook-client
+description: eShop WebhookClient (application cliente d'abonnement aux webhooks)
+type: application
+version: 0.1.0
+appVersion: "9.0"

@@ -1,0 +1,14 @@
+{{- if .Values.service.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "webhooks-api.fullname" . }}
+  labels: {{- include "webhooks-api.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type | default "ClusterIP" }}
+  selector: {{- include "webhooks-api.selectorLabels" . | nindent 4 }}
+  ports:
+    - port: {{ .Values.service.port | default 8080 }}
+      targetPort: http
+      name: http
+{{- end }}

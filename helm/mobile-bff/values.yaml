@@ -1,0 +1,32 @@
+image:
+  repository: eshop/mobile-bff-shopping
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicas: 1
+aspnetcoreEnvironment: Development
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8080
+
+httpRoute:
+  enabled: false
+  parentRefs:
+    - name: eshop-gateway
+      # namespace: gateway-system
+      # sectionName: http
+  hostname: ""
+  annotations: {}
+
+# Configuration non sensible -> ConfigMap. Découverte de service vers les APIs agrégées.
+config:
+  catalogApi: "http://catalog-api:8080"
+  identityApi: "http://identity-api:8080"
+  orderingApi: "http://ordering-api:8080"
+  basketApi: "http://basket-api:8080"
+
+additionalEnv: []
+
+resources: {}

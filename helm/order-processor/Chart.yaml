@@ -1,0 +1,6 @@
+apiVersion: v2
+name: order-processor
+description: eShop OrderProcessor (worker de traitement des commandes)
+type: application
+version: 0.1.0
+appVersion: "9.0"

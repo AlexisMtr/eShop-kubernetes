@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "payment-processor.fullname" . }}
+  labels: {{- include "payment-processor.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas | default 1 }}
+  selector:
+    matchLabels: {{- include "payment-processor.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "payment-processor.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ include "payment-processor.fullname" . }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.service.port | default 8080 }}
+              name: http
+          envFrom:
+            - secretRef:
+                name: {{ include "payment-processor.fullname" . }}
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: {{ .Values.aspnetcoreEnvironment | quote }}
+            - name: ASPNETCORE_HTTP_PORTS
+              value: {{ .Values.service.port | default 8080 | quote }}
+            # Respecte les en-tetes X-Forwarded-* poses par le Gateway (schema/host corrects).
+            - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+              value: "true"
+            {{- with .Values.additionalEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          # Sondes TCP : independantes de l'environnement (/health n'est mappe qu'en Development).
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          {{- with .Values.resources }}
+          resources: {{- toYaml . | nindent 12 }}
+          {{- end }}

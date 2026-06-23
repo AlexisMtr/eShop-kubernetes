@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "identity-api.fullname" . }}
+  labels: {{- include "identity-api.labels" . | nindent 4 }}
+data:
+  WebAppClient: {{ .Values.config.webAppClient | quote }}
+  WebhooksWebClient: {{ .Values.config.webhooksWebClient | quote }}
+  BasketApiClient: {{ .Values.config.basketApiClient | quote }}
+  OrderingApiClient: {{ .Values.config.orderingApiClient | quote }}
+  WebhooksApiClient: {{ .Values.config.webhooksApiClient | quote }}

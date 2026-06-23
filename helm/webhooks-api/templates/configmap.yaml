@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "webhooks-api.fullname" . }}
+  labels: {{- include "webhooks-api.labels" . | nindent 4 }}
+data:
+  Identity__Url: {{ .Values.config.identityUrl | quote }}

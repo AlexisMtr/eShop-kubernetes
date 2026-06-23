@@ -1,0 +1,39 @@
+image:
+  repository: eshop/identity-api
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicas: 1
+aspnetcoreEnvironment: Development
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8080
+
+# Identity est exposé : son URL est l'autorité OIDC/JWT utilisée par le navigateur ET les services.
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: eshop-gateway
+      # namespace: gateway-system
+      # sectionName: http
+  hostname: id.eshop.local
+  annotations: {}
+
+# Configuration non sensible -> ConfigMap.
+# URLs publiques des clients OIDC (redirect URIs) + URLs internes des Swagger UI.
+config:
+  webAppClient: "http://eshop.local"
+  webhooksWebClient: "http://webhooks.eshop.local"
+  basketApiClient: "http://basket-api:8080"
+  orderingApiClient: "http://ordering-api:8080"
+  webhooksApiClient: "http://webhooks-api:8080"
+
+# Connection strings -> Secret.
+connectionStrings:
+  identitydb: "Host=postgres;Port=5432;Username=postgres;Password=Pass@word1;Database=identitydb"
+
+additionalEnv: []
+
+resources: {}

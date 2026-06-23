@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "mobile-bff.fullname" . }}
+  labels: {{- include "mobile-bff.labels" . | nindent 4 }}
+data:
+  Services__catalog-api__http__0: {{ .Values.config.catalogApi | quote }}
+  Services__identity-api__http__0: {{ .Values.config.identityApi | quote }}
+  Services__ordering-api__http__0: {{ .Values.config.orderingApi | quote }}
+  Services__basket-api__http__0: {{ .Values.config.basketApi | quote }}

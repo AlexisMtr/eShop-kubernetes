@@ -1,0 +1,33 @@
+image:
+  repository: eshop/catalog-api
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicas: 1
+# Development = endpoints /health + OpenAPI exposés (pratique en formation). Production pour durcir.
+aspnetcoreEnvironment: Development
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8080
+
+httpRoute:
+  enabled: false
+  # Gateway parent existant dans le cluster (Gateway API).
+  parentRefs:
+    - name: eshop-gateway
+      # namespace: gateway-system
+      # sectionName: http
+  hostname: ""
+  annotations: {}
+
+# Connection strings -> Secret (clé ConnectionStrings__<nom>). Infrastructure supposée externe.
+connectionStrings:
+  catalogdb: "Host=postgres;Port=5432;Username=postgres;Password=Pass@word1;Database=catalogdb"
+  eventbus: "amqp://eshop:eshoppassword@rabbitmq:5672"
+
+# Variables d'environnement supplémentaires (liste {name, value}).
+additionalEnv: []
+
+resources: {}

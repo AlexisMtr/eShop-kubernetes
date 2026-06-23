@@ -1,0 +1,6 @@
+apiVersion: v2
+name: webhooks-api
+description: eShop Webhooks.API (abonnements webhooks, PostgreSQL)
+type: application
+version: 0.1.0
+appVersion: "9.0"

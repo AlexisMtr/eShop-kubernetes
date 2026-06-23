@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ordering-api
+description: eShop Ordering.API (commandes, DDD, PostgreSQL ; applique les migrations EF)
+type: application
+version: 0.1.0
+appVersion: "9.0"

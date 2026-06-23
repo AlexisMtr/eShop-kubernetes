@@ -1,0 +1,34 @@
+image:
+  repository: eshop/ordering-api
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicas: 1
+aspnetcoreEnvironment: Development
+
+service:
+  enabled: true
+  type: ClusterIP
+  port: 8080
+
+httpRoute:
+  enabled: false
+  parentRefs:
+    - name: eshop-gateway
+      # namespace: gateway-system
+      # sectionName: http
+  hostname: ""
+  annotations: {}
+
+# Configuration non sensible -> ConfigMap.
+config:
+  identityUrl: "http://id.eshop.local"
+
+# Connection strings -> Secret.
+connectionStrings:
+  orderingdb: "Host=postgres;Port=5432;Username=postgres;Password=Pass@word1;Database=orderingdb"
+  eventbus: "amqp://eshop:eshoppassword@rabbitmq:5672"
+
+additionalEnv: []
+
+resources: {}
