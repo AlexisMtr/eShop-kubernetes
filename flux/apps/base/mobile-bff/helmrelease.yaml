@@ -1,0 +1,17 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mobile-bff
+  namespace: eshop
+spec:
+  interval: 30m
+  releaseName: mobile-bff
+  chart:
+    spec:
+      chart: ./helm/mobile-bff
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+  # Reverse-proxy : valeurs par défaut du chart (découverte de service vers les APIs).
+  values: {}

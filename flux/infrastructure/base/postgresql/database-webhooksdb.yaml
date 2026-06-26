@@ -1,0 +1,10 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: webhooksdb
+  namespace: eshop
+spec:
+  cluster:
+    name: eshop-pg
+  name: webhooksdb
+  owner: postgres

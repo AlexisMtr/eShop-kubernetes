@@ -1,0 +1,8 @@
+# Émetteur auto-signé pour la démo (TLS du Gateway).
+# En production : remplacer par un ClusterIssuer ACME (Let's Encrypt).
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: eshop-selfsigned
+spec:
+  selfSigned: {}

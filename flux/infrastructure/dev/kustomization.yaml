@@ -1,0 +1,13 @@
+# Agrège les composants d'infrastructure (instances managées par les opérateurs).
+# Les opérateurs eux-mêmes sont déployés séparément (dossier operators/).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base/namespaces
+  - ../base/cert-manager
+  - ../base/postgresql
+  - ../base/rabbitmq
+  - ../base/redis
+  - ../base/gateway
+
+patches: []

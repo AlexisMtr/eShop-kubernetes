@@ -1,0 +1,11 @@
+# Utilisateur applicatif créé par le Messaging Topology Operator à partir du Secret.
+apiVersion: rabbitmq.com/v1beta1
+kind: User
+metadata:
+  name: eshop
+  namespace: eshop
+spec:
+  rabbitmqClusterReference:
+    name: eshop-rabbit
+  importCredentialsSecret:
+    name: eshop-rabbit-user

@@ -1,0 +1,21 @@
+# Instance PostgreSQL gérée par CloudNativePG. Service R/W : eshop-pg-rw:5432 (namespace eshop).
+#
+# IMPORTANT : Catalog.API exécute `CREATE EXTENSION vector` (pgvector). L'image CNPG par défaut
+# ne l'inclut PAS : fournir une image compatible CNPG embarquant pgvector via `imageName`.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: eshop-pg
+  namespace: eshop
+spec:
+  instances: 1
+  imageName: acrformationama36943hl.azurecr.io/docker/cnpgsql-vector:17
+  enableSuperuserAccess: true
+  superuserSecret:
+    name: eshop-pg-superuser
+  storage:
+    size: 2Gi
+  bootstrap:
+    initdb:
+      database: app
+      owner: app

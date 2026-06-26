@@ -1,0 +1,22 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: catalog-api
+  namespace: eshop
+spec:
+  interval: 30m
+  releaseName: catalog-api
+  chart:
+    spec:
+      chart: ./helm/catalog-api
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+  values:
+    # image:
+    #   repository: <registre>/eshop/catalog-api
+    #   tag: <tag>
+    connectionStrings:
+      catalogdb: "Host=eshop-pg-rw;Port=5432;Username=postgres;Password=Pass@word1;Database=catalogdb"
+      eventbus: "amqp://eshop:eshoppassword@eshop-rabbit:5672"

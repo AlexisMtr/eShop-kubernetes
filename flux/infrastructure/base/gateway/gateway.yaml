@@ -1,0 +1,30 @@
+# Gateway référencé par les HTTPRoute des applications (parentRefs.name = eshop-gateway).
+# cert-manager génère le certificat dans le secret eshop-gateway-tls via l'annotation.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eshop-gateway
+  namespace: eshop
+  annotations:
+    cert-manager.io/cluster-issuer: eshop-selfsigned
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.formation.ama.fr"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: eshop-gateway-tls
+      allowedRoutes:
+        namespaces:
+          from: Same

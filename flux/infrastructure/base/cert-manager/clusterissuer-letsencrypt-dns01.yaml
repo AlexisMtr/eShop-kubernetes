@@ -1,0 +1,29 @@
+# ClusterIssuer Let's Encrypt — challenge DNS-01 via Azure DNS (Azure Workload Identity).
+# Avantages vs HTTP-01 : permet les certificats wildcard (*.formation.ama.fr) et ne requiert
+# aucune exposition publique du cluster (le challenge se joue dans la zone DNS).
+# Auth : Managed Identity user-assigned fédérée au ServiceAccount cert-manager (pas de secret).
+# La MI doit avoir le rôle "DNS Zone Contributor" sur la zone formation.ama.fr, et une federated
+# credential (issuer = OIDC du cluster AKS, subject = system:serviceaccount:cert-manager:cert-manager).
+# Le câblage côté contrôleur (annotation SA + label pod) est dans operators/cert-manager.yaml.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-dns01
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    # server: https://acme-staging-v02.api.letsencrypt.org/directory   # staging (formation)
+    email: alexis.martinier@viseo.com
+    privateKeySecretRef:
+      name: letsencrypt-dns01-account-key
+    solvers:
+      - dns01:
+          azureDNS:
+            # clientID de la Managed Identity user-assigned. Le tenantID et le token fédéré sont
+            # injectés dans le pod par le webhook Azure Workload Identity (via le label du pod).
+            managedIdentity:
+              clientID: <AZURE_MI_CLIENT_ID>
+            subscriptionID: <AZURE_SUBSCRIPTION_ID>
+            resourceGroupName: <RESOURCE_GROUP_DE_LA_ZONE_DNS>
+            hostedZoneName: formation.ama.fr
+            environment: AzurePublicCloud

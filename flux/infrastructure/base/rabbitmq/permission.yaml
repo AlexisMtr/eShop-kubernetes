@@ -1,0 +1,16 @@
+# Permissions de l'utilisateur eshop sur le vhost par défaut.
+apiVersion: rabbitmq.com/v1beta1
+kind: Permission
+metadata:
+  name: eshop-permission
+  namespace: eshop
+spec:
+  vhost: "/"
+  userReference:
+    name: eshop
+  permissions:
+    write: ".*"
+    configure: ".*"
+    read: ".*"
+  rabbitmqClusterReference:
+    name: eshop-rabbit

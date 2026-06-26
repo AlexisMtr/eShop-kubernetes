@@ -1,0 +1,8 @@
+# Cluster RabbitMQ. Service AMQP : eshop-rabbit:5672 (namespace eshop).
+apiVersion: rabbitmq.com/v1beta1
+kind: RabbitmqCluster
+metadata:
+  name: eshop-rabbit
+  namespace: eshop
+spec:
+  replicas: 1

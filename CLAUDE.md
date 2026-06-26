@@ -59,3 +59,37 @@ Services live under `src/`. Each backend service is an independent ASP.NET Core 
 ### Data & infra (dev)
 
 Provisioned by the AppHost as containers: **PostgreSQL** (image `ankane/pgvector`) hosts `catalogdb`, `identitydb`, `orderingdb`, `webhooksdb`; **Redis** backs the basket; **RabbitMQ** is the event bus (persistent container lifetime). In production these are external managed services — wire connection strings explicitly.
+
+## Deployment & GitOps conventions
+
+These are the established conventions for the containerization and deployment artifacts in this repo. Follow them when adding or modifying deployment assets.
+
+### Docker
+
+- One `Dockerfile` per deployable app, living in the app's project folder (`src/<App>/Dockerfile`). The 10 deployable services are: Catalog.API, Basket.API, Identity.API, Ordering.API, OrderProcessor, PaymentProcessor, Webhooks.API, WebhookClient, WebApp, Mobile.Bff.Shopping. Class libraries, the MAUI clients, and `eShop.AppHost` are **not** containerized.
+- **Build context is the repo root** (services share `Directory.Packages.props` / `Directory.Build.props` and common projects). Always build with `-f src/<App>/Dockerfile .`.
+- Multi-stage build, fine-grained layer caching: copy `Directory.*.props` + `global.json` + the **csproj of the dependency closure only**, `dotnet restore`, then copy **only the source folders in the dependency closure** (never `COPY src/ src/`) before `dotnet publish`. Keep `.dockerignore` at the root tight (excludes `bin`/`obj`, `.git`, non-deployable projects, tests).
+- Build all images at once with **`docker buildx bake`** (`docker-bake.hcl` at the root): targets `eshop/<service>:<tag>`, override via `REGISTRY`/`TAG` env vars.
+
+### Helm (`helm/`)
+
+- **One independent chart per application** (`helm/<app>/`). No umbrella/parent chart; charts are deployed individually.
+- **Templates are duplicated per chart** (self-contained) — preferred over a shared library chart. Each chart's `_helpers.tpl` defines names **prefixed by the chart name** (`<chart>.fullname`, `<chart>.labels`, …), not a shared `eshop.*` prefix.
+- Service/Deployment name = chart name **without** release prefix (`<chart>.fullname` = `.Chart.Name`), because services call each other by .NET service-discovery name (e.g. `http://catalog-api`).
+- **Infrastructure is assumed external** to the charts: connection strings are supplied via `values.connectionStrings`, not provisioned by the charts.
+- **Configuration is explicit, never freeform.** Non-sensitive config goes to a per-chart **ConfigMap** (`values.config.*`), connection strings to a per-chart **Secret** (`values.connectionStrings.*`); both are consumed by the Deployment via `envFrom`. Each `configmap.yaml`/`secret.yaml` lists **one explicit key per line** (e.g. `Identity__Url: {{ .Values.config.identityUrl | quote }}`, `ConnectionStrings__eventbus: {{ .Values.connectionStrings.eventbus | b64enc | quote }}`) — no `range` loops over freeform maps, so the exact env vars are unambiguous. `values.additionalEnv` (a list, default `[]`) is the only freeform escape hatch.
+- **No conditional `{{- if }}` around required values.** Each chart knows at authoring time whether it has a ConfigMap and/or Secret, so its Deployment's `envFrom` lists exactly the refs that exist (`secretRef` only, `configMapRef` only, or both) with no guards. Drop the ConfigMap/Secret template entirely for charts that don't need it. `{{- with }}` is reserved for genuinely optional values (`additionalEnv`, `resources`).
+- Health probes are **TCP** on the HTTP port (`/health` is only mapped in Development).
+- External exposure uses **Gateway API `HTTPRoute`**, never `Ingress`. The `httpRoute` values reference a parent `Gateway` (`parentRefs`); TLS is configured on the Gateway, not the route.
+
+### GitOps with FluxCD (`flux/`)
+
+- **One resource per file**, organized **by component** — never multi-resource catch-all files.
+- **Base + per-environment overlays.** `flux/clusters/<env>/` (e.g. `dev`, `prd`) is the bootstrap entrypoint and holds the Flux `Kustomization`/`GitRepository` objects. Reusable manifests live in `flux/infrastructure/base/<component>/` and `flux/apps/base/<app>/`; thin overlays `flux/infrastructure/<env>/` and `flux/apps/<env>/` aggregate the base via `resources: [../base/...]` (and add env-specific patches there, not in `base`).
+- **Operators are separate from the instances they manage.** `flux/infrastructure/base/operators/` installs the HelmRelease-based operators (cert-manager, CloudNativePG, OT-Container-Kit Redis, Traefik) — each its own file, with a **pinned `chart.spec.version`**. Each instance has its own component folder (e.g. `flux/infrastructure/base/rabbitmq/` → `cluster.yaml`, `secret.yaml`, `user.yaml`, `permission.yaml`).
+- **Prefer Kubernetes operators** for infrastructure where one exists: **CloudNativePG** (PostgreSQL), **RabbitMQ Cluster Operator + Messaging Topology Operator**, **OT-Container-Kit Redis Operator**, **cert-manager**.
+- **RabbitMQ operators come from the official release manifests, not Bitnami** (Bitnami's catalog was deprecated in 2025). They live in `flux/infrastructure/base/rabbitmq-operators/`, referenced **pinned by release tag** (the Topology Operator uses the `-with-certmanager` variant), and applied by their own Flux Kustomization.
+- **Application layer:** each `flux/apps/base/<app>/` holds a `helmrelease.yaml` (+ `kustomization.yaml`) whose `HelmRelease` references the local chart `./helm/<app>` via the `flux-system` GitRepository and overrides `connectionStrings` to point at the operator-provisioned services (`eshop-pg-rw`, `eshop-rabbit`, `eshop-redis`).
+- **Gateway API implementation is Traefik v3** (GatewayClass `traefik`) — not NGINX. Gateway API CRDs are applied via a dedicated Flux Kustomization sourced from the upstream `gateway-api` repo.
+- Flux ordering via `dependsOn`: `gateway-api-crds → operators → rabbitmq-operators → infrastructure (instances) → apps`.
+- Secrets are committed in cleartext **for the training context only**; real deployments must use SOPS or Sealed Secrets. CNPG needs a pgvector-enabled image for Catalog.API (`CREATE EXTENSION vector`).

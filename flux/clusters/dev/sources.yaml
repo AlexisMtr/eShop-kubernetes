@@ -1,0 +1,13 @@
+# Sources Git supplémentaires (la source `flux-system` est créée par `flux bootstrap`).
+# Référentiel Gateway API : sert à appliquer les CRDs standard (HTTPRoute, Gateway, GatewayClass).
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: gateway-api
+  namespace: flux-system
+spec:
+  interval: 24h
+  url: https://github.com/kubernetes-sigs/gateway-api
+  ref:
+    # Ajuster au besoin vers une release publiée existante.
+    tag: v1.2.1

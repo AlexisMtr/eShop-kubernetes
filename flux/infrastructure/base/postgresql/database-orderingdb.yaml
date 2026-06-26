@@ -1,0 +1,10 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: orderingdb
+  namespace: eshop
+spec:
+  cluster:
+    name: eshop-pg
+  name: orderingdb
+  owner: postgres
