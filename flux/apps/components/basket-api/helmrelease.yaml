@@ -1,0 +1,19 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: basket-api
+  namespace: eshop
+spec:
+  interval: 30m
+  releaseName: basket-api
+  chart:
+    spec:
+      chart: ./helm/basket-api
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+  values:
+    # Secret fourni par ESO (ExternalSecret basket-api) depuis Azure Key Vault.
+    externalSecret:
+      enabled: true

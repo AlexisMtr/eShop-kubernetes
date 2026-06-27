@@ -21,6 +21,13 @@ httpRoute:
   hostname: ""
   annotations: {}
 
+# Gestion du Secret de connection strings :
+#   externalSecret.enabled=false -> le chart rend le Secret a partir de connectionStrings (ci-dessous).
+#   externalSecret.enabled=true  -> Secret fourni par un ExternalSecret (ESO) de meme nom ; le chart
+#                                    ne le rend pas, connectionStrings est alors ignore.
+externalSecret:
+  enabled: false
+
 # Connection strings -> Secret.
 connectionStrings:
   eventbus: "amqp://eshop:eshoppassword@rabbitmq:5672"

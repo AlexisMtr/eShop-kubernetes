@@ -1,0 +1,9 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: irrelevant
+spec:
+  values:
+    OTLP:
+      endpoint: "http://eshop-collector.monitoring.svc.cluster.local:4317"
+      protocol: "grpc"

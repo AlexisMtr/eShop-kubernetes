@@ -1,0 +1,10 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: basket-api
+  namespace: eshop
+spec:
+  values:
+    connectionStrings:
+      redis: "eshop-redis:6379"
+      eventbus: "amqp://eshop:eshoppassword@eshop-rabbit:5672"

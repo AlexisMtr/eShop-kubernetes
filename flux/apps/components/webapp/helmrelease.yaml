@@ -1,0 +1,25 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: webapp
+  namespace: eshop
+spec:
+  interval: 30m
+  releaseName: webapp
+  chart:
+    spec:
+      chart: ./helm/webapp
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+  values:
+    httpRoute:
+      hostname: eshop.formation.ama.fr
+    config:
+      # URLs publiques (vues par le navigateur) : Identity = autorité OIDC, callback = retour après login.
+      identityUrl: "https://id.formation.ama.fr"
+      callBackUrl: "https://eshop.formation.ama.fr"
+    # Secret fourni par ESO (ExternalSecret webapp) depuis Azure Key Vault.
+    externalSecret:
+      enabled: true

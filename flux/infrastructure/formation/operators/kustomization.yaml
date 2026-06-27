@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+components:
+  # Opérateurs
+  - ../../components/operators/cert-manager
+  - ../../components/operators/cloudnative-pg
+  - ../../components/operators/rabbitmq
+  - ../../components/operators/redis
+  # - ../../components/operators/traefik
+  - ../../components/operators/opentelemetry
+  - ../../components/operators/external-secrets
+  # - ../../components/operators/tekton
+
+  # Socle — namespaces posés en premier (requis par les instances de la couche suivante)
+  - ../../components/namespaces

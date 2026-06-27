@@ -1,0 +1,18 @@
+# Instance Redis standalone gérée par l'opérateur OT-Container-Kit.
+# Service : eshop-redis:6379 (namespace eshop).
+apiVersion: redis.redis.opstreelabs.in/v1beta2
+kind: Redis
+metadata:
+  name: eshop-redis
+  namespace: eshop
+spec:
+  kubernetesConfig:
+    image: quay.io/opstree/redis:v8.6.1
+    imagePullPolicy: IfNotPresent
+  storage:
+    volumeClaimTemplate:
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

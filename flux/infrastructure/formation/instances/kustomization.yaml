@@ -1,0 +1,39 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+components:
+  # Socle
+  - ../../components/cert-manager
+  # - ../../components/gateway
+
+  # Données
+  - ../../components/postgresql
+  - ../../components/rabbitmq
+  - ../../components/redis
+
+  - ../../components/azure-workload-identity
+
+  # Secrets via External Secrets Operator — choisir UNE source (cibles identiques) :
+  #   a) Azure Key Vault (Workload Identity)
+  # - ../../components/external-secrets
+  #   b) Secrets opérateurs du cluster (CNPG / RabbitMQ) via le provider Kubernetes
+  - ../../components/external-secrets-cluster
+
+  # Observabilité
+  - ../../components/otel-collector
+  # - ../../components/lgtm-stack
+
+  # Registry locale
+  # - ../../components/local-registry
+
+  # CI/CD (pipelines Tekton — après operators/tekton, gateway et local-registry)
+  # - ../../components/tekton-ci
+
+patches: []
+#   - path: patches/clusterissuer-dns01.yaml
+#   - path: patches/cert-manager.yaml
+  # - path: patches/workload-identity-webhook.yaml
+  # Valeurs du store Azure KV — à commenter si on bascule sur external-secrets-cluster (option b).
+  # - path: patches/external-secrets-keyvault.yaml
+
+# resources:
+#   - clusterissuer-dns01.yaml

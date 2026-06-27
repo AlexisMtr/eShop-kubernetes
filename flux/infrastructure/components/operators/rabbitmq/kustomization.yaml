@@ -1,0 +1,7 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# Dépendance : operators/cert-manager (webhooks TLS du topology operator — variante with-certmanager).
+# À inclure explicitement dans l'overlay si cert-manager n'est pas déjà présent.
+resources:
+  - rabbitmq-operator.yaml
+  - rabbitmq.yaml

@@ -1,0 +1,7 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# Apporte uniquement le webhook Azure Workload Identity.
+# Le ClusterIssuer DNS-01 est fourni par le composant cert-manager-dns01 (à inclure avec celui-ci).
+# Dépendance : operators/cert-manager (CRD ClusterIssuer).
+resources:
+  - workload-identity-webhook.yaml

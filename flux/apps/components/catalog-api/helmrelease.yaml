@@ -1,0 +1,22 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: catalog-api
+  namespace: eshop
+spec:
+  interval: 30m
+  releaseName: catalog-api
+  chart:
+    spec:
+      chart: ./helm/catalog-api
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+  values:
+    # image:
+    #   repository: <registre>/eshop/catalog-api
+    #   tag: <tag>
+    # Secret fourni par ESO (ExternalSecret catalog-api) depuis Azure Key Vault.
+    externalSecret:
+      enabled: true

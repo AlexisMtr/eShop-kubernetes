@@ -1,0 +1,19 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: webhooks-api
+  namespace: eshop
+spec:
+  interval: 30m
+  releaseName: webhooks-api
+  chart:
+    spec:
+      chart: ./helm/webhooks-api
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+  values:
+    # Secret fourni par ESO (ExternalSecret webhooks-api) depuis Azure Key Vault.
+    externalSecret:
+      enabled: true

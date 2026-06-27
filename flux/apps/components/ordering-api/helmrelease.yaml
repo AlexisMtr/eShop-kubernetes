@@ -1,0 +1,19 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ordering-api
+  namespace: eshop
+spec:
+  interval: 30m
+  releaseName: ordering-api
+  chart:
+    spec:
+      chart: ./helm/ordering-api
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+  values:
+    # Secret fourni par ESO (ExternalSecret ordering-api) depuis Azure Key Vault.
+    externalSecret:
+      enabled: true

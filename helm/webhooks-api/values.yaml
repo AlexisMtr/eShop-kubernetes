@@ -24,6 +24,13 @@ httpRoute:
 config:
   identityUrl: "http://id.eshop.local"
 
+# Gestion du Secret de connection strings :
+#   externalSecret.enabled=false -> le chart rend le Secret a partir de connectionStrings (ci-dessous).
+#   externalSecret.enabled=true  -> Secret fourni par un ExternalSecret (ESO) de meme nom ; le chart
+#                                    ne le rend pas, connectionStrings est alors ignore.
+externalSecret:
+  enabled: false
+
 # Connection strings -> Secret.
 connectionStrings:
   webhooksdb: "Host=postgres;Port=5432;Username=postgres;Password=Pass@word1;Database=webhooksdb"

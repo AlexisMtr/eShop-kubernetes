@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+components:
+  - ../components/identity-api
+  - ../components/catalog-api
+  - ../components/basket-api
+  - ../components/ordering-api
+  - ../components/order-processor
+  - ../components/payment-processor
+  - ../components/webhooks-api
+  - ../components/webhook-client
+  - ../components/webapp
+  - ../components/mobile-bff
+
+patches:
+  - target:
+      kind: HelmRelease
+      namespace: eshop
+    path: patches/otlp.yaml
+  - path: basket-api/patch.yaml
+
+configMapGenerator: []
+secretGenerator: []
+
+configurations:
+  - kustomizeconfig.yaml

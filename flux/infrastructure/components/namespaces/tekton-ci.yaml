@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tekton-ci
+  labels:
+    app.kubernetes.io/part-of: eshop
+    # Buildah s'exécute en pod privilégié (montage des couches) -> niveau PSA privileged.
+    pod-security.kubernetes.io/enforce: privileged

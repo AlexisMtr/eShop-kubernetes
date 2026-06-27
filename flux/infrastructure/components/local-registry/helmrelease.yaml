@@ -1,0 +1,83 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: harbor
+  namespace: flux-system
+spec:
+  interval: 1h
+  targetNamespace: registry
+  releaseName: harbor
+  install:
+    createNamespace: true
+  chart:
+    spec:
+      chart: harbor
+      version: "1.16.2"
+      sourceRef:
+        kind: HelmRepository
+        name: harbor
+        namespace: flux-system
+  values:
+    # Accès UI + registry via l'adresse interne (surcharger externalURL en overlay d'env).
+    externalURL: https://harbor.registry.svc.cluster.local
+
+    expose:
+      type: clusterIP
+      tls:
+        # Désactivé par défaut pour simplifier l'usage local (HTTP).
+        # En dev avec cert-manager : passer à true et renseigner expose.tls.secret.secretName.
+        enabled: false
+      clusterIP:
+        name: harbor
+        ports:
+          httpPort: 80
+          httpsPort: 443
+
+    # Mot de passe admin — surcharger via patch d'env ou Secret externe (SOPS).
+    harborAdminPassword: "Harbor12345"
+
+    # Composants Harbor.
+    portal:
+      replicas: 1
+    core:
+      replicas: 1
+    jobservice:
+      replicas: 1
+    registry:
+      replicas: 1
+    trivy:
+      enabled: true
+
+    persistence:
+      enabled: true
+      persistentVolumeClaim:
+        registry:
+          storageClass: ""
+          size: 20Gi
+          accessMode: ReadWriteOnce
+        jobservice:
+          jobLog:
+            storageClass: ""
+            size: 1Gi
+        database:
+          storageClass: ""
+          size: 5Gi
+        redis:
+          storageClass: ""
+          size: 1Gi
+        trivy:
+          storageClass: ""
+          size: 5Gi
+
+    # Base de données et cache intégrés (pratique pour le local — en prod utiliser des services externes).
+    database:
+      type: internal
+    redis:
+      type: internal
+
+    metrics:
+      enabled: true
+      serviceMonitor:
+        # Activé : détecté automatiquement par kube-prometheus-stack si le composant lgtm-stack est présent.
+        enabled: true
+        interval: 30s

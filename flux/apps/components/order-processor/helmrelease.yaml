@@ -1,0 +1,19 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: order-processor
+  namespace: eshop
+spec:
+  interval: 30m
+  releaseName: order-processor
+  chart:
+    spec:
+      chart: ./helm/order-processor
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+  values:
+    # Secret fourni par ESO (ExternalSecret order-processor) depuis Azure Key Vault.
+    externalSecret:
+      enabled: true

@@ -1,0 +1,19 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: payment-processor
+  namespace: eshop
+spec:
+  interval: 30m
+  releaseName: payment-processor
+  chart:
+    spec:
+      chart: ./helm/payment-processor
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+  values:
+    # Secret fourni par ESO (ExternalSecret payment-processor) depuis Azure Key Vault.
+    externalSecret:
+      enabled: true
