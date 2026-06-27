@@ -32,6 +32,16 @@ spec:
             {{- with .Values.additionalEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
+            {{- with .Values.OTLP }}
+            {{- if .endpoint }}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .endpoint | quote }}
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: {{ .protocol | default "grpc" | quote }}
+            - name: OTEL_SERVICE_NAME
+              value: {{ .serviceName | default $.Chart.Name | quote }}
+            {{- end }}
+            {{- end }}
           # Sondes TCP : independantes de l'environnement (/health n'est mappe qu'en Development).
           readinessProbe:
             tcpSocket:

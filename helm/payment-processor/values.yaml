@@ -27,4 +27,9 @@ connectionStrings:
 
 additionalEnv: []
 
+OTLP:
+  endpoint: ""
+  protocol: "grpc"
+  serviceName: ""
+
 resources: {}

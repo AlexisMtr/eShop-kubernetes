@@ -30,4 +30,9 @@ connectionStrings:
 # Variables d'environnement supplémentaires (liste {name, value}).
 additionalEnv: []
 
+OTLP:
+  endpoint: ""
+  protocol: "grpc"
+  serviceName: ""
+
 resources: {}
