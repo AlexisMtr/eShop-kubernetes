@@ -16,7 +16,7 @@ RUN dotnet restore "src/Identity.API/Identity.API.csproj"
 COPY src/eShop.ServiceDefaults/ src/eShop.ServiceDefaults/
 COPY src/Shared/ src/Shared/
 COPY src/Identity.API/ src/Identity.API/
-RUN dotnet publish "src/Identity.API/Identity.API.csproj" \
+RUN dotnet publish "src/Identity.API/Identity.API.csproj" --no-restore \
     -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----

@@ -24,7 +24,7 @@ COPY src/Shared/ src/Shared/
 # Le WebApp génère son client gRPC à partir du proto de Basket.API
 COPY src/Basket.API/Proto/ src/Basket.API/Proto/
 COPY src/WebApp/ src/WebApp/
-RUN dotnet publish "src/WebApp/WebApp.csproj" \
+RUN dotnet publish "src/WebApp/WebApp.csproj"  --no-restore \
     -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----

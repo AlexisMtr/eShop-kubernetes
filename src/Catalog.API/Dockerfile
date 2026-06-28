@@ -24,7 +24,7 @@ COPY src/EventBusRabbitMQ/ src/EventBusRabbitMQ/
 COPY src/IntegrationEventLogEF/ src/IntegrationEventLogEF/
 COPY src/Shared/ src/Shared/
 COPY src/Catalog.API/ src/Catalog.API/
-RUN dotnet publish "src/Catalog.API/Catalog.API.csproj" \
+RUN dotnet publish "src/Catalog.API/Catalog.API.csproj" --no-restore \
     -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----

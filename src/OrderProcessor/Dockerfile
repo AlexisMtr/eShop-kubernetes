@@ -20,7 +20,7 @@ COPY src/EventBus/ src/EventBus/
 COPY src/EventBusRabbitMQ/ src/EventBusRabbitMQ/
 COPY src/Shared/ src/Shared/
 COPY src/OrderProcessor/ src/OrderProcessor/
-RUN dotnet publish "src/OrderProcessor/OrderProcessor.csproj" \
+RUN dotnet publish "src/OrderProcessor/OrderProcessor.csproj" --no-restore \
     -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----

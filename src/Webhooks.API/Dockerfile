@@ -22,7 +22,7 @@ COPY src/EventBusRabbitMQ/ src/EventBusRabbitMQ/
 COPY src/IntegrationEventLogEF/ src/IntegrationEventLogEF/
 COPY src/Shared/ src/Shared/
 COPY src/Webhooks.API/ src/Webhooks.API/
-RUN dotnet publish "src/Webhooks.API/Webhooks.API.csproj" \
+RUN dotnet publish "src/Webhooks.API/Webhooks.API.csproj" --no-restore \
     -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----

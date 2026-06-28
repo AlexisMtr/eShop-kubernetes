@@ -15,7 +15,7 @@ RUN dotnet restore "src/Mobile.Bff.Shopping/Mobile.Bff.Shopping.csproj"
 # Code source : fermeture de dépendances uniquement (cache plus fin)
 COPY src/eShop.ServiceDefaults/ src/eShop.ServiceDefaults/
 COPY src/Mobile.Bff.Shopping/ src/Mobile.Bff.Shopping/
-RUN dotnet publish "src/Mobile.Bff.Shopping/Mobile.Bff.Shopping.csproj" \
+RUN dotnet publish "src/Mobile.Bff.Shopping/Mobile.Bff.Shopping.csproj" --no-restore \
     -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----

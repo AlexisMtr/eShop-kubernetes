@@ -20,7 +20,7 @@ COPY src/EventBus/ src/EventBus/
 COPY src/EventBusRabbitMQ/ src/EventBusRabbitMQ/
 COPY src/Shared/ src/Shared/
 COPY src/Basket.API/ src/Basket.API/
-RUN dotnet publish "src/Basket.API/Basket.API.csproj" \
+RUN dotnet publish "src/Basket.API/Basket.API.csproj" --no-restore \
     -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----

@@ -26,7 +26,7 @@ COPY src/Ordering.Domain/ src/Ordering.Domain/
 COPY src/Ordering.Infrastructure/ src/Ordering.Infrastructure/
 COPY src/Shared/ src/Shared/
 COPY src/Ordering.API/ src/Ordering.API/
-RUN dotnet publish "src/Ordering.API/Ordering.API.csproj" \
+RUN dotnet publish "src/Ordering.API/Ordering.API.csproj" --no-restore \
     -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----

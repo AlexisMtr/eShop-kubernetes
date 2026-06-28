@@ -9,11 +9,32 @@
 # Directory.Packages.props et des projets communs).
 
 variable "REGISTRY" {
-  default = "eshop"
+  default = "localhost:5000/"
 }
 
 variable "TAG" {
-  default = "latest"
+  default = "20260627"
+}
+
+variable "TAG_LATEST" {
+  default = true
+}
+
+# Zero Trust settings
+variable "_WINDOWS_ZEROTRUST_CERTS_FOLDER" {
+}
+variable "_LINUX_ZEROTRUST_CERTS_FOLDER" {
+}
+variable "_ZEROTRUST_CERT_NAME" {
+  default = "nscacert_combined.pem"
+}
+
+function tags {
+  params = [name]
+  result = concat(
+    ["${name}:${TAG}", "${trimsuffix(REGISTRY, "/")}/${name}:${TAG}"],
+    TAG_LATEST ? ["${trimsuffix(REGISTRY, "/")}/${name}:latest"] : []
+  )
 }
 
 # Réglages communs hérités par chaque cible.
@@ -24,6 +45,15 @@ target "_common" {
   }
   # Décommenter pour produire des images multi-arch (nécessite QEMU/buildx) :
   # platforms = ["linux/amd64", "linux/arm64"]
+}
+
+target "_zerotrust-certs" {
+  context    = equal("windows", split("/", BAKE_LOCAL_PLATFORM)[0]) ? "${_WINDOWS_ZEROTRUST_CERTS_FOLDER}" : "${_LINUX_ZEROTRUST_CERTS_FOLDER}"
+  dockerfile-inline = <<EOF
+FROM mcr.microsoft.com/dotnet/sdk:9.0
+COPY ${_ZEROTRUST_CERT_NAME} /usr/local/share/ca-certificates/zerotrust.crt
+RUN update-ca-certificates
+EOF
 }
 
 group "default" {
@@ -37,66 +67,88 @@ group "default" {
     "webhooks-api",
     "webhook-client",
     "webapp",
-    "mobile-bff-shopping",
+    "mobile-bff",
+  ]
+}
+
+group "zerotrust" {
+  targets = [
+    "catalog-api",
+    "basket-api",
+    "identity-api_zerotrust",
+    "ordering-api",
+    "order-processor",
+    "payment-processor",
+    "webhooks-api",
+    "webhook-client",
+    "webapp",
+    "mobile-bff",
   ]
 }
 
 target "catalog-api" {
   inherits   = ["_common"]
   dockerfile = "src/Catalog.API/Dockerfile"
-  tags       = ["${REGISTRY}/catalog-api:${TAG}"]
+  tags       = tags("catalog-api")
 }
 
 target "basket-api" {
   inherits   = ["_common"]
   dockerfile = "src/Basket.API/Dockerfile"
-  tags       = ["${REGISTRY}/basket-api:${TAG}"]
+  tags       = tags("basket-api")
 }
 
 target "identity-api" {
   inherits   = ["_common"]
   dockerfile = "src/Identity.API/Dockerfile"
-  tags       = ["${REGISTRY}/identity-api:${TAG}"]
+  tags       = tags("identity-api")
 }
 
 target "ordering-api" {
   inherits   = ["_common"]
   dockerfile = "src/Ordering.API/Dockerfile"
-  tags       = ["${REGISTRY}/ordering-api:${TAG}"]
+  tags       = tags("ordering-api")
 }
 
 target "order-processor" {
   inherits   = ["_common"]
   dockerfile = "src/OrderProcessor/Dockerfile"
-  tags       = ["${REGISTRY}/order-processor:${TAG}"]
+  tags       = tags("order-processor")
 }
 
 target "payment-processor" {
   inherits   = ["_common"]
   dockerfile = "src/PaymentProcessor/Dockerfile"
-  tags       = ["${REGISTRY}/payment-processor:${TAG}"]
+  tags       = tags("payment-processor")
 }
 
 target "webhooks-api" {
   inherits   = ["_common"]
   dockerfile = "src/Webhooks.API/Dockerfile"
-  tags       = ["${REGISTRY}/webhooks-api:${TAG}"]
+  tags       = tags("webhooks-api")
 }
 
 target "webhook-client" {
   inherits   = ["_common"]
   dockerfile = "src/WebhookClient/Dockerfile"
-  tags       = ["${REGISTRY}/webhook-client:${TAG}"]
+  tags       = tags("webhook-client")
 }
 
 target "webapp" {
   inherits   = ["_common"]
   dockerfile = "src/WebApp/Dockerfile"
-  tags       = ["${REGISTRY}/webapp:${TAG}"]
+  tags       = tags("webapp")
 }
 
-target "mobile-bff-shopping" {
+target "mobile-bff" {
   inherits   = ["_common"]
   dockerfile = "src/Mobile.Bff.Shopping/Dockerfile"
-  tags       = ["${REGISTRY}/mobile-bff-shopping:${TAG}"]
+  tags       = tags("mobile-bff")
+}
+
+target "identity-api_zerotrust" {
+  inherits   = ["identity-api"]
+  contexts = {
+    "mcr.microsoft.com/dotnet/sdk:9.0" = "target:_zerotrust-certs"
+  }
 }

@@ -20,7 +20,7 @@ COPY src/EventBus/ src/EventBus/
 COPY src/EventBusRabbitMQ/ src/EventBusRabbitMQ/
 COPY src/Shared/ src/Shared/
 COPY src/PaymentProcessor/ src/PaymentProcessor/
-RUN dotnet publish "src/PaymentProcessor/PaymentProcessor.csproj" \
+RUN dotnet publish "src/PaymentProcessor/PaymentProcessor.csproj" --no-restore \
     -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----

@@ -15,7 +15,7 @@ RUN dotnet restore "src/WebhookClient/WebhookClient.csproj"
 # Code source : fermeture de dépendances uniquement (cache plus fin)
 COPY src/eShop.ServiceDefaults/ src/eShop.ServiceDefaults/
 COPY src/WebhookClient/ src/WebhookClient/
-RUN dotnet publish "src/WebhookClient/WebhookClient.csproj" \
+RUN dotnet publish "src/WebhookClient/WebhookClient.csproj" --no-restore \
     -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----
